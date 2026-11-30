@@ -42,3 +42,12 @@ uv run vsw assess --mode live          # same loop through enabled runtime route
 - Observation runs default to loopback; remote scope needs a human-approved manifest.
 - Label mocks as mocks. Do not present simulated results as real.
 - Default target scope is local fixtures only.
+
+## Working style and session continuity
+
+- Use the merged [Pote-tail working style](.agents/skills/pote-tail/SKILL.md) at full level by default. Use `/pote-tail` in OpenCode or `$pote-tail` in Codex to change levels for the session.
+- For Python work, run focused tests with `uv run pytest -q <test-path>` and lint touched files with `uv run ruff check <paths>`. Format touched Python files with `uv run ruff format <paths>`.
+- Use `/handoff`, `/pickup` and `/cu` in OpenCode. Use `$session-handoff` with `handoff`, `pickup` or `cu` in Codex. Both use the worktree's ignored `.agent/handoff.md`. Open a fresh session after `cu` and invoke pickup there.
+- Use `/unslop` in OpenCode or `$unslop` in Codex for prose editing. Keep the author's meaning, facts and voice.
+- Keep credentials and secret files out of agent context and handoff notes. Use `.env.example` for configuration names.
+- Read `.agent/local.md` for local preferences when it exists.

@@ -57,7 +57,7 @@ Use project-local OpenCode configuration validated against its installed version
 
 Required skill integrations:
 
-- [Ponytail](https://github.com/DietrichGebert/ponytail): reviewed, pinned plugin; start at `lite`, deeper review on demand.
+- [Ponytail](https://github.com/DietrichGebert/ponytail): reviewed, pinned skills available for explicit use. `AGENTS.md` sets the merged Pote-tail skill as the default working style.
 - [pstack by Lauren Tan / poteto](https://github.com/cursor/plugins/tree/main/pstack): use the [OpenCode port](https://github.com/michael-denyer/pstack-claude), clearly attributed as a separate port. Verify registered skill IDs and configure the build routing policy. Prefer explicit invocation over duplicate automatic routing hooks.
 - [REA](https://github.com/morluto/rea): companion skill and required tool integration as described in section 2.
 

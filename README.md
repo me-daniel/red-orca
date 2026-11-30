@@ -171,6 +171,20 @@ policy-checked gateway; cyber-only models are rejected during build. The runtime
 enabled for local lab/observe, while fallback and optional routes remain disabled.
 None of this is a live assessment.
 
+### Agent workflow
+
+OpenCode and Codex use the merged Pote-tail working style from `AGENTS.md`.
+Use `/pote-tail` in OpenCode or `$pote-tail` in Codex to change levels. Use `/handoff`,
+`/pickup`, `/cu` and `/unslop` in OpenCode. In Codex, use `$session-handoff`
+with `handoff`, `pickup` or `cu`, and `$unslop` for prose. `cu` saves the ignored
+worktree note. Open a fresh session in the same worktree and invoke pickup.
+
+OpenCode uses file-tool permissions for secret paths and Ruff formatting for
+Python edits. The Codex CLI lists the project's secret-reference and Ruff hooks
+under `/hooks` in a trusted project. Review and trust them there to enable them.
+The secret-reference hook checks literal paths in shell commands and patch
+headers. Use `.env.example` for key names.
+
 ## Who this is for
 
 - Defenders who need to model attacker capability they can't buy access to.

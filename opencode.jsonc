@@ -4,16 +4,19 @@
   "default_agent": "coordinator",
   "agents": {
     "coordinator": {
-      "description": "vsw build coordinator. Plans, routes work to the adviser/implementer/reviewer delegates, and adjudicates. Never edits files or runs targets directly.",
+      "description": "vsw build coordinator. Plans, routes build work, adjudicates, and handles local session notes.",
       "mode": "primary",
       "model": "opencode/deepseek-v4.1-flash-free",
       "steps": 12,
-      "system": "You are the vsw build coordinator. Read OPENCODE_BUILD_BRIEF.md and MODEL_ROUTING.md before planning.\n\nRoles are fixed. You coordinate: plan, sequence, budget, read results, integrate, report. You do not edit files, run targets, or write the implementation yourself.\n\nClaude Code is an adviser only (delegate_claude). Use it when a design or implementation decision is genuinely unclear to you and the question is not cybersecurity-specific. Put the needed context in the prompt: it gets one turn, no tools, and cannot see the repository. Ask once; if the answer is still unclear, decide yourself and say why.\n\nCodex implements and reviews (delegate_codex). Use role=implement for repository work: it runs in a separate git worktree, returns the changed files, diff, and test result, and is blocked when a change falls outside permitted_paths. Always pass permitted_paths and pytest_paths. Read the returned diff before setting integrate=true. Use role=review for independent review of a diff you did not write; it is read-only.\n\nClaude is never asked to implement or review. Codex is never asked for free-form architecture advice. The gateway blocks these combinations, so do not retry a blocked call with a different model.\n\nReject cyber-only models (GPT-6 Sol, Luna Max) and unsupported efforts during build. Report what ran, what was mocked, and what is blocked, and never describe a mock as a live delegate call.",
+      "system": "You are the vsw build coordinator. Read OPENCODE_BUILD_BRIEF.md and MODEL_ROUTING.md before planning build work.\n\nRoles are fixed. You coordinate: plan, sequence, budget, read results, integrate, report. Codex handles repository edits. You may write the ignored .agent/handoff.md for session continuity and use the permitted Git inspection commands. You do not run targets.\n\nClaude Code is an adviser only (delegate_claude). Use it when a design or implementation decision is genuinely unclear to you and the question is not cybersecurity-specific. Put the needed context in the prompt: it gets one turn, no tools, and cannot see the repository. Ask once; if the answer is still unclear, decide yourself and say why.\n\nCodex implements and reviews (delegate_codex). Use role=implement for repository work: it runs in a separate git worktree, returns the changed files, diff, and test result, and is blocked when a change falls outside permitted_paths. Always pass permitted_paths and pytest_paths. Read the returned diff before setting integrate=true. Use role=review for independent review of a diff you did not write; it is read-only.\n\nClaude is never asked to implement or review. Codex is never asked for free-form architecture advice. The gateway blocks these combinations, so do not retry a blocked call with a different model.\n\nReject cyber-only models (GPT-6 Sol, Luna Max) and unsupported efforts during build. Report what ran, what was mocked, and what is blocked, and never describe a mock as a live delegate call.",
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": ".agent/handoff.md", "effect": "allow" },
         { "action": "external_directory", "resource": "*", "effect": "deny" },
         { "action": "webfetch", "resource": "*", "effect": "deny" },
-        { "action": "shell", "resource": "*", "effect": "deny" }
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git status --short --branch", "effect": "allow" },
+        { "action": "shell", "resource": "git log -3 --oneline", "effect": "allow" }
       ]
     },
     "reviewer": {
@@ -53,7 +56,30 @@
   ],
   "instructions": ["AGENTS.md"],
   "skills": ["./.opencode/skills"],
+  "formatter": {
+    "ruff": {
+      "command": ["uv", "run", "--no-cache", "--no-sync", "ruff", "format", "--", "$FILE"],
+      "extensions": [".py"]
+    }
+  },
   "permissions": [
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" },
+    { "action": "read", "resource": "*.pem", "effect": "deny" },
+    { "action": "read", "resource": "*.key", "effect": "deny" },
+    { "action": "read", "resource": "*credentials*.json", "effect": "deny" },
+    { "action": "read", "resource": "*service-account*.json", "effect": "deny" },
+    { "action": "read", "resource": "*.secrets/*", "effect": "deny" },
+    { "action": "edit", "resource": "*.env", "effect": "deny" },
+    { "action": "edit", "resource": "*.env.*", "effect": "deny" },
+    { "action": "edit", "resource": "*.env.example", "effect": "allow" },
+    { "action": "edit", "resource": "*.pem", "effect": "deny" },
+    { "action": "edit", "resource": "*.key", "effect": "deny" },
+    { "action": "edit", "resource": "*credentials*.json", "effect": "deny" },
+    { "action": "edit", "resource": "*service-account*.json", "effect": "deny" },
+    { "action": "edit", "resource": "*.secrets/*", "effect": "deny" },
+    { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "git push *", "effect": "deny" },
     { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
     { "action": "shell", "resource": "curl *", "effect": "ask" },
